@@ -126,12 +126,17 @@
                 text-decoration: none;
                 cursor: pointer;
             }
-            [data-pg-dropdown-body] a:hover,
-            [data-pg-dropdown-body] button:hover,
             [data-pg-dropdown-body] a:focus-visible,
             [data-pg-dropdown-body] button:focus-visible {
                 background: var(--hover);
                 outline: none;
+            }
+            @media (hover: hover) {
+                [data-pg-dropdown-body] a:hover,
+                [data-pg-dropdown-body] button:hover {
+                    background: var(--hover);
+                    outline: none;
+                }
             }
 
             /* --- Page --- */
