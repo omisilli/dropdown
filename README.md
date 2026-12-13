@@ -357,5 +357,7 @@ change it afterwards; from then on dropdown owns it. One listener on
 `initDropdown` is called again before the first cleanup runs (React
 remounting in development), only the newest call answers.
 
-See [`examples/react/Example.tsx`](examples/react/Example.tsx). A plain HTML
-version is in [`examples/static/index.html`](examples/static/index.html).
+See [`examples/react/Example.tsx`](examples/react/Example.tsx): the same page
+as the static example, section by section, each a component of its own,
+with a `Dropdown` component that writes the attributes. The plain HTML
+version is [`examples/static/index.html`](examples/static/index.html).
