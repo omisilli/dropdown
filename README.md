@@ -36,10 +36,10 @@ Load both halves straight from jsDelivr — no install, and the page works
 when opened by double-clicking:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.2/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/index.css" />
 
 <script type="module">
-    import { initDropdown } from "https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.2/dist/index.js";
+    import { initDropdown } from "https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/dist/index.js";
 
     initDropdown();
 </script>
