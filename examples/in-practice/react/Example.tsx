@@ -2,13 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { ReactLenis, useLenis } from "lenis/react";
-import { initAnimation } from "@plusguard/animation";
 import { initDropdown } from "@plusguard/dropdown";
 import { initLoadingProgress, startLoading } from "@plusguard/loading-progress";
 import { initScrollbar } from "@plusguard/scrollbar";
 import "lenis/dist/lenis.css";
 import "@plusguard/dropdown/index.css";
-import "@plusguard/animation/index.css";
 import "@plusguard/skeleton/index.css";
 import "@plusguard/loading-progress/index.css";
 import "@plusguard/scrollbar/index.css";
@@ -23,7 +21,6 @@ import "../demo.css";
  *
  *   skeleton           what stands in for content still on its way
  *   loading-progress   the line along the top until all of it is there
- *   animation          fades the sorted rows in where their grey was
  *   scrollbar          the bar of every list that scrolls — and, with
  *   Lenis              it, Plus Scroll: the page's own scroll and bar. What we
  *                      recommend; the page works the same without them
@@ -48,7 +45,7 @@ import "../demo.css";
  */
 export function PlusGuard() {
     useEffect(() => {
-        const stops = [initLoadingProgress(), initDropdown(), initAnimation(), initScrollbar()];
+        const stops = [initLoadingProgress(), initDropdown(), initScrollbar()];
         return () => stops.reverse().forEach((stop) => stop());
     }, []);
     return null;
@@ -269,7 +266,7 @@ export function Sort() {
     );
 }
 
-/* The rows stay; the grey in them goes, and the words fade in where it was. */
+/* The rows stay; the grey in them goes, and the words are where it was. */
 function Products({ sort }: { sort: string }) {
     const here = useServer(sort);
     return (
@@ -277,7 +274,7 @@ function Products({ sort }: { sort: string }) {
             {here
                 ? PRODUCTS.toSorted(ORDER[sort]).map(({ name, price }) => (
                       <li key={name}>
-                          <div className="good" data-pg-animation="fade">
+                          <div className="good">
                               <span>{name}</span>
                               <strong>€{price}</strong>
                           </div>
@@ -461,9 +458,8 @@ export function Searchable({ people = PEOPLE, caseOn = false, langs = false, ...
 }
 
 /* The names, fetched the first time the list is opened. The grey rows fill the
-   body to its height limit, so it does not grow as they come; and they come at
-   once, without a fade — an animation in a body plays again at every opening.
-   busy from then on, not from the start: the line at the top would wait for a list
+   body to its height limit, so it does not grow as they come. busy from
+   then on, not from the start: the line at the top would wait for a list
    nobody has opened. */
 function Names() {
     const root = useRef<HTMLDivElement>(null);
@@ -545,8 +541,8 @@ export default function InPractice() {
                             colours, the arrow, the shadow — is this page&apos;s own CSS.
                         </p>
                         <p className="note">
-                            The same page as the example, with our other packages at work: skeleton, loading-progress, animation
-                            and scrollbar.
+                            The same page as the example, with our other packages at work: skeleton, loading-progress and
+                            scrollbar.
                         </p>
                         <div className="switches">
                             <SchemeSwitch />
@@ -557,7 +553,7 @@ export default function InPractice() {
                         <h2>Choosing closes it</h2>
                         <Sort />
                         <p className="note">
-                            The rows come from the server, in the order chosen: grey first, then the words fade in where the
+                            The rows come from the server, in the order chosen: grey first, then the words where the
                             grey was. The line at the top runs until they are here.
                         </p>
 

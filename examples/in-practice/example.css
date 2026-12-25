@@ -277,7 +277,7 @@ h2 {
     color: var(--muted);
     font-size: 0.9rem;
 }
-/* What the Sort menu sorts. The rows stay; what is in them fades in. */
+/* What the Sort menu sorts. The rows stay; what is in them comes later. */
 .goods {
     display: grid;
     gap: 0.5rem;

@@ -373,7 +373,6 @@ the look they share, [`example.css`](examples/in-practice/example.css).
 | ------------------ | ----------------------------------------------------------------------- |
 | `skeleton`         | Grey lines while the sorted rows, and the names, are on their way       |
 | `loading-progress` | The line along the top, until they are here                             |
-| `animation`        | Fades the words of the rows in where their grey was                     |
 | `scrollbar`, Lenis | The bar of every list that scrolls, and the page's own scroll and bar   |
 
 **A list that scrolls** keeps the height limit on the body and scrolls in an

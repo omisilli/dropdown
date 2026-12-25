@@ -4,7 +4,6 @@
 
      skeleton           what stands in for content still on its way
      loading-progress   the line along the top until all of it is there
-     animation          fades the sorted rows in where their grey was
      scrollbar          the bar of every list that scrolls — and, with
      Lenis              it, Plus Scroll: the page's own scroll and bar. What we
                           recommend; the page works the same without them
@@ -18,7 +17,6 @@
         <title>dropdown — in practice</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/index.css" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/animation@1.1.2/index.css" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
@@ -105,7 +103,7 @@
 
                     <p class="note">
                         The same page as the example, with our other packages at work: skeleton,
-                        loading-progress, animation and scrollbar.
+                        loading-progress and scrollbar.
                     </p>
                     <div class="switches">
                         <div class="scheme" role="group" aria-label="Colour scheme">
@@ -164,7 +162,7 @@
                         </li>
                     </ul>
                     <p class="note">
-                        The rows come from the server, in the order chosen: grey first, then the words fade in
+                        The rows come from the server, in the order chosen: grey first, then the words
                         where the grey was. The line at the top runs until they are here.
                     </p>
 
@@ -577,7 +575,6 @@
 
         <script type="module">
             import { initDropdown } from "https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/dist/index.js";
-            import { initAnimation } from "https://cdn.jsdelivr.net/npm/@plusguard/animation@1.1.2/dist/index.js";
             import { initLoadingProgress, startLoading } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
             import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
 
@@ -585,7 +582,6 @@
 
             initLoadingProgress();
             initDropdown();
-            initAnimation();
             initScrollbar();
 
             /* ---------- Content that comes later ---------- */
@@ -607,7 +603,7 @@
                 "price-desc": (a, b) => b.price - a.price,
             };
 
-            // Asked for: the rows go grey, the line runs, and the words fade in
+            // Asked for: the rows go grey, the line runs, and the words come
             // where the grey was. Asked again before it came, only the last
             // choice is shown.
             const goods = document.getElementById("goods");
@@ -626,7 +622,7 @@
                     .map(
                         ({ name, price }) => `
                     <li>
-                        <div class="good" data-pg-animation="fade"><span>${name}</span><strong>€${price}</strong></div>
+                        <div class="good"><span>${name}</span><strong>€${price}</strong></div>
                     </li>`,
                     )
                     .join("");
@@ -647,9 +643,8 @@
             });
 
             // The names: fetched the first time the list is opened. The grey rows
-            // fill the body to its height limit, so it does not grow as they come;
-            // and they come at once, without a fade — an animation in a body plays
-            // again at every opening. aria-busy from then on, not from the start:
+            // fill the body to its height limit, so it does not grow as they come.
+            // aria-busy from then on, not from the start:
             // the line at the top would wait for a list nobody has opened.
             const people = document.getElementById("people");
             const names = document.getElementById("names");
