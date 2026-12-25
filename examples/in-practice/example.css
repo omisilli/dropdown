@@ -1,0 +1,385 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, with the lists that scroll holding our own scrollbar.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --hover: #f0f0ec;
+    --accent: #2f5bea;
+    --shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+    color-scheme: light;
+
+    /* Flipped bodies keep this far from the screen's edges:
+       12px on phones, 24px from 48rem up. */
+    --pg-dropdown-edge: 12px;
+
+    /* Demo only (demo.css): the box at the top left starts below the bar. */
+    --demo-wait-top: 5.3rem;
+}
+@media (width >= 48rem) {
+    :root {
+        --pg-dropdown-edge: 24px;
+    }
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    --hover: #26262b;
+    --accent: #7c9cff;
+    --shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+code {
+    font:
+        0.85em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    background: var(--hover);
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+}
+
+/* --- The dropdown's look: all of it is the page's, none the package's --- */
+[data-pg-dropdown-head] {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+}
+[data-pg-dropdown-head] {
+    white-space: nowrap;
+}
+[data-pg-dropdown-head]::after {
+    content: "▾";
+    font-size: 0.75em;
+    transition: rotate 0.2s;
+}
+[data-pg-dropdown-active="true"] [data-pg-dropdown-head] {
+    border-color: var(--accent);
+}
+[data-pg-dropdown-active="true"] [data-pg-dropdown-head]::after {
+    rotate: 180deg;
+}
+[data-pg-dropdown-body] {
+    /* The gap to the head — on whichever side the body opens. */
+    --pg-dropdown-offset: 0.4rem;
+    min-width: 11rem;
+    max-height: 15rem;
+    padding: 0.3rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    box-shadow: var(--shadow);
+}
+/* Opens towards the left edge when it sits on the right. */
+.end [data-pg-dropdown-body] {
+    left: auto;
+    right: 0;
+}
+[data-pg-dropdown-body] a,
+[data-pg-dropdown-body] button {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+[data-pg-dropdown-body] a:focus-visible,
+[data-pg-dropdown-body] button:focus-visible {
+    background: var(--hover);
+    outline: none;
+}
+@media (hover: hover) {
+    [data-pg-dropdown-body] a:hover,
+    [data-pg-dropdown-body] button:hover {
+        background: var(--hover);
+        outline: none;
+    }
+}
+
+/* A list that scrolls: the body keeps the height limit, the list in it scrolls,
+   and our scrollbar stands beside the list. flex only while it is open — a
+   display of ours on a closed body would show it. */
+[data-pg-dropdown-body].scrolls {
+    padding: 0;
+    overflow: hidden;
+}
+[data-pg-dropdown-active="true"] > [data-pg-dropdown-body].scrolls {
+    display: flex;
+    flex-direction: column;
+}
+.scrolls .list {
+    min-height: 0;
+    padding: 0.3rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* The skeleton every site of ours stands on: the page above, the footer
+   below, at the screen's bottom however short the page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+    position: relative;
+    /* The row that runs to the screen's edges is 100vw wide: a browser's own
+       scrollbar would make that too much. */
+    overflow-x: clip;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+
+/* --- Page --- */
+/* Fixed, not sticky: it is in .pg-bodyUp, and stays over the footer too. */
+.bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+}
+.bar strong {
+    letter-spacing: -0.01em;
+}
+.bar .group {
+    display: flex;
+    gap: 0.5rem;
+}
+main {
+    max-width: 46rem;
+    margin: 0 auto;
+    /* The bar's height first. */
+    padding: 7.3rem 1.25rem 70svh;
+}
+.foot {
+    padding: 1.5rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+h2 {
+    font-size: 1.1rem;
+    margin: 3rem 0 1rem;
+}
+.lead {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+.row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+}
+.row p {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+.wide {
+    width: 18rem;
+}
+/* A row that runs to the screen's edges, to show what happens there. */
+.bleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding: 1rem 0.5rem;
+    border-radius: 0;
+    justify-content: space-between;
+}
+.spread {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.wrap {
+    flex-wrap: wrap;
+}
+/* Stays on the right even when the row wraps on a phone. */
+.push-end {
+    margin-left: auto;
+}
+/* Wide enough that, at the container's right side, it has to open
+   leftwards even on a large screen. */
+[data-pg-dropdown-body].wider {
+    width: 26rem;
+}
+[data-pg-dropdown-body].tall {
+    max-height: none;
+}
+[data-pg-dropdown-body].huge {
+    width: 1600px;
+}
+.note {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+/* What the Sort menu sorts. The rows stay; what is in them fades in. */
+.goods {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+.goods li {
+    padding: 0.7rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+}
+.good {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* Waiting: skeleton's grey, in the lines of the text that comes — so nothing
+   moves when it does. */
+.good .wait {
+    width: 10rem;
+}
+.good strong.wait {
+    --pg-skeleton-last: 100%;
+    width: 2.5rem;
+}
+.list .waiting {
+    padding: 0.5rem 0.7rem;
+}
+
+/* Search: the field stays where it is while the list under it scrolls. */
+.searchable {
+    width: 17rem;
+}
+.search-row {
+    flex: none;
+    display: flex;
+    gap: 0.3rem;
+    padding: 0.4rem;
+    border-bottom: 1px solid var(--line);
+}
+.search-row input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    background: var(--bg);
+}
+[data-pg-dropdown-body] .search-row .aa {
+    width: auto;
+    padding: 0 0.6rem;
+    border: 1px solid var(--line);
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    text-align: center;
+}
+[data-pg-dropdown-body] .search-row .aa[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.empty {
+    padding: 0.5rem 0.7rem;
+    color: var(--muted);
+}
+.tips li {
+    margin: 0.4rem 0 0 1.25rem;
+    color: var(--muted);
+}
+/* The example's switches. */
+.switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}

@@ -45,7 +45,7 @@ when opened by double-clicking:
 </script>
 ```
 
-Pin the version (`@1.4.2`) on a live site. A pinned URL never changes;
+Pin the version (`@1.4.3`) on a live site. A pinned URL never changes;
 `@1` follows the newest 1.x release.
 
 ## Files
@@ -361,3 +361,37 @@ See [`examples/react/Example.tsx`](examples/react/Example.tsx): the same page
 as the static example, section by section, each a component of its own,
 with a `Dropdown` component that writes the attributes. The plain HTML
 version is [`examples/static/index.html`](examples/static/index.html).
+
+## In practice, with our other packages
+
+The same page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | What it does there                                                      |
+| ------------------ | ----------------------------------------------------------------------- |
+| `skeleton`         | Grey lines while the sorted rows, and the names, are on their way       |
+| `loading-progress` | The line along the top, until they are here                             |
+| `animation`        | Fades the words of the rows in where their grey was                     |
+| `scrollbar`, Lenis | The bar of every list that scrolls, and the page's own scroll and bar   |
+
+**A list that scrolls** keeps the height limit on the body and scrolls in an
+element of its own, with the bar beside it — and the search field above it
+stays put. `data-lenis-prevent` on the body leaves that scroll to the list.
+Give the body its `display: flex` only while it is open.
+
+**A list that is fetched when it is opened.** dropdown fires no event for it;
+watch `data-pg-dropdown-active` on the container with a `MutationObserver`.
+Put `aria-busy` on the list from then on, not from the start — the line at the
+top would wait for a list nobody has opened — and, once the options are in,
+fire `input` on the search field if something was typed meanwhile.
+
+Lenis with our own bar is what we recommend, and what the page opens with;
+two switches at its top show it without either. It stands on the skeleton
+every site of ours has — the page in `.pg-bodyUp`, the footer in
+`.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds. On a site, leave out its files —
+`demo.css`, `static/demo.js` and `react/DemoWait.tsx`.

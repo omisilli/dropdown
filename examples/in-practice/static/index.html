@@ -1,0 +1,747 @@
+<!doctype html>
+<!-- dropdown, in practice: the same page as examples/static, the way we would
+     build it on a site — with our other packages doing their part:
+
+     skeleton           what stands in for content still on its way
+     loading-progress   the line along the top until all of it is there
+     animation          fades the sorted rows in where their grey was
+     scrollbar          the bar of every list that scrolls — and, with
+     Lenis              it, Plus Scroll: the page's own scroll and bar. What we
+                          recommend; the page works the same without them
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp +
+     .pg-bodyDown. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>dropdown — in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/animation@1.1.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+            <div class="pg-bodyUp">
+                <header class="bar">
+                    <strong>dropdown</strong>
+                    <div class="group">
+                        <!-- flip: the body leaves the blurred bar for the top layer, and
+                             opens leftwards on its own when there is no room on the right. -->
+                        <div data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-flip>
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                English
+                            </button>
+                            <div data-pg-dropdown-body class="scrolls" data-lenis-prevent>
+                                <div class="list" id="languages">
+                                    <div data-pg-scrollbar-gutter>
+                                        <a href="#">English</a>
+                                        <a href="#">Türkçe</a>
+                                        <a href="#">Deutsch</a>
+                                        <a href="#">Français</a>
+                                        <a href="#">Español</a>
+                                        <a href="#">Italiano</a>
+                                        <a href="#">Русский</a>
+                                        <a href="#">العربية</a>
+                                        <a href="#">日本語</a>
+                                        <a href="#">中文</a>
+                                    </div>
+                                </div>
+                                <div data-pg-scrollbar="#languages">
+                                    <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="end" data-pg-dropdown data-pg-dropdown-active="false">
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">EUR €</button>
+                            <div data-pg-dropdown-body>
+                                <a href="#">EUR €</a>
+                                <a href="#">USD $</a>
+                                <a href="#">TRY ₺</a>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <main>
+                    <h1>A head that opens a body.</h1>
+                    <p class="lead">
+                        Plain HTML with four attributes. The package places and shows the body; everything
+                        you see here — colours, the arrow, the shadow — is this page's own CSS.
+                    </p>
+
+                    <p class="note">
+                        The same page as the example, with our other packages at work: skeleton,
+                        loading-progress, animation and scrollbar.
+                    </p>
+                    <div class="switches">
+                        <div class="scheme" role="group" aria-label="Colour scheme">
+                            <button type="button" data-scheme-choice="system">System</button>
+                            <button type="button" data-scheme-choice="light">Light</button>
+                            <button type="button" data-scheme-choice="dark">Dark</button>
+                        </div>
+                        <div class="scheme" role="group" aria-label="Smooth scroll">
+                            <button type="button" data-lenis-choice="on" aria-pressed="true">Lenis</button>
+                            <button type="button" data-lenis-choice="off" aria-pressed="false">Without</button>
+                        </div>
+                        <div class="scheme" role="group" aria-label="Scrollbar">
+                            <button type="button" data-bar-choice="on" aria-pressed="true">Our scrollbar</button>
+                            <button type="button" data-bar-choice="off" aria-pressed="false">Browser's</button>
+                        </div>
+                    </div>
+
+                    <h2>Choosing closes it</h2>
+                    <div class="row">
+                        <div data-pg-dropdown data-pg-dropdown-active="false">
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Sort: newest
+                            </button>
+                            <div data-pg-dropdown-body>
+                                <button type="button" data-sort="newest">Newest</button>
+                                <button type="button" data-sort="price-asc">Price, low to high</button>
+                                <button type="button" data-sort="price-desc">Price, high to low</button>
+                            </div>
+                        </div>
+                        <p>Buttons inside the body work like links: pick one and it closes.</p>
+                    </div>
+                    <ul class="goods" id="goods" aria-busy="true" aria-label="Loading the products">
+                        <li>
+                            <div class="good">
+                                <span class="wait" data-pg-skeleton="text"></span>
+                                <strong class="wait" data-pg-skeleton="text"></strong>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="good">
+                                <span class="wait" data-pg-skeleton="text"></span>
+                                <strong class="wait" data-pg-skeleton="text"></strong>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="good">
+                                <span class="wait" data-pg-skeleton="text"></span>
+                                <strong class="wait" data-pg-skeleton="text"></strong>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="good">
+                                <span class="wait" data-pg-skeleton="text"></span>
+                                <strong class="wait" data-pg-skeleton="text"></strong>
+                            </div>
+                        </li>
+                    </ul>
+                    <p class="note">
+                        The rows come from the server, in the order chosen: grey first, then the words fade in
+                        where the grey was. The line at the top runs until they are here.
+                    </p>
+
+                    <h2>Placing</h2>
+                    <div class="row wrap">
+                        <div data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-y="top">
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                y="top"
+                            </button>
+                            <div data-pg-dropdown-body>
+                                <a href="#">Above the head</a>
+                                <a href="#">without flipping</a>
+                            </div>
+                        </div>
+                        <div data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-x="center">
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                x="center"
+                            </button>
+                            <div data-pg-dropdown-body>
+                                <a href="#">Centred under the head</a>
+                            </div>
+                        </div>
+                        <div
+                            class="push-end"
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-x="end"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                x="end"
+                            </button>
+                            <div data-pg-dropdown-body>
+                                <a href="#">Lined up with the head's right edge</a>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="note">
+                        <code>data-pg-dropdown-y</code> and <code>-x</code> work without flipping too: the
+                        body stays inside its container and goes exactly where it is told. Without flip it
+                        does not watch the screen — near an edge it can run off, so use flip there.
+                    </p>
+
+                    <h2>Flip</h2>
+                    <div class="row spread">
+                        <div data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-flip>
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Left edge
+                            </button>
+                            <div data-pg-dropdown-body class="wider">
+                                <a href="#">Room on the right: opens rightwards</a>
+                                <a href="#">Upwards near the bottom</a>
+                                <a href="#">A popover in the top layer</a>
+                            </div>
+                        </div>
+                        <div data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-flip>
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Right edge
+                            </button>
+                            <div data-pg-dropdown-body class="wider">
+                                <a href="#">No room on the right: opens leftwards</a>
+                                <a href="#">Upwards near the bottom</a>
+                                <a href="#">A popover in the top layer</a>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="note">
+                        <code>data-pg-dropdown-flip</code> moves the body when there is no room. Scroll
+                        until this row sits near the bottom of the screen and open them again: they open
+                        upwards.
+                    </p>
+
+                    <h2>Per axis</h2>
+                    <div class="row spread">
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-flip="y"
+                            data-pg-dropdown-y="top"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Prefers top
+                            </button>
+                            <div data-pg-dropdown-body>
+                                <a href="#">Opens upwards</a>
+                                <a href="#">comes down only</a>
+                                <a href="#">without room above</a>
+                            </div>
+                        </div>
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-flip="y"
+                            data-pg-dropdown-x="center"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Centred · y only
+                            </button>
+                            <div data-pg-dropdown-body class="wide">
+                                <a href="#">Centred under its head</a>
+                                <a href="#">Upwards near the bottom</a>
+                                <a href="#">Never flipped sideways</a>
+                            </div>
+                        </div>
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-flip="none"
+                            data-pg-dropdown-y="top"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                flip="none"
+                            </button>
+                            <div data-pg-dropdown-body>
+                                <a href="#">Always above</a>
+                                <a href="#">never flipped</a>
+                                <a href="#">but still on screen</a>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="note">
+                        Each axis is its own choice: <code>-flip="y"</code> only moves up or down,
+                        <code>-flip="x"</code> only sideways, <code>-flip="none"</code> never — the body
+                        still floats above everything and stays on screen.
+                    </p>
+
+                    <h2>Screen edge</h2>
+                    <div class="row bleed">
+                        <span></span>
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-flip="y"
+                            data-pg-dropdown-x="center"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Centred at the edge
+                            </button>
+                            <div data-pg-dropdown-body class="wide">
+                                <a href="#">Pushed back on screen,</a>
+                                <a href="#">and kept 12px from the edge</a>
+                                <a href="#">on a phone, 24px from 48rem</a>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="note">
+                        This page sets <code>--pg-dropdown-edge: 12px</code> on <code>:root</code> and
+                        <code>24px</code> from <code>48rem</code> up — mobile first, like any CSS. Flipped
+                        bodies never come closer to the screen's edges than that.
+                    </p>
+
+                    <h2>When it fits nowhere</h2>
+                    <div class="row spread">
+                        <div data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-flip>
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                30 items
+                            </button>
+                            <div data-pg-dropdown-body class="tall scrolls" data-lenis-prevent>
+                                <div class="list" id="thirty">
+                                    <div data-pg-scrollbar-gutter>
+                                        <a href="#">Item 1</a><a href="#">Item 2</a><a href="#">Item 3</a>
+                                        <a href="#">Item 4</a><a href="#">Item 5</a><a href="#">Item 6</a>
+                                        <a href="#">Item 7</a><a href="#">Item 8</a><a href="#">Item 9</a>
+                                        <a href="#">Item 10</a><a href="#">Item 11</a><a href="#">Item 12</a>
+                                        <a href="#">Item 13</a><a href="#">Item 14</a><a href="#">Item 15</a>
+                                        <a href="#">Item 16</a><a href="#">Item 17</a><a href="#">Item 18</a>
+                                        <a href="#">Item 19</a><a href="#">Item 20</a><a href="#">Item 21</a>
+                                        <a href="#">Item 22</a><a href="#">Item 23</a><a href="#">Item 24</a>
+                                        <a href="#">Item 25</a><a href="#">Item 26</a><a href="#">Item 27</a>
+                                        <a href="#">Item 28</a><a href="#">Item 29</a><a href="#">Item 30</a>
+                                    </div>
+                                </div>
+                                <div data-pg-scrollbar="#thirty">
+                                    <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-flip
+                            data-pg-dropdown-x="center"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                1600px wide
+                            </button>
+                            <div data-pg-dropdown-body class="huge">
+                                <a href="#"
+                                    >This body asks for 1600px. It is narrowed to the screen minus its
+                                    edges, so its lines wrap instead of running off the page.</a
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <p class="note">
+                        Too tall for either side: it opens on the side with more room, its height is capped
+                        there and the list scrolls inside. Too wide: it is narrowed to fit. Nothing is
+                        scaled down.
+                    </p>
+
+                    <h2>Search</h2>
+                    <div class="row wrap">
+                        <div id="people" data-pg-dropdown data-pg-dropdown-active="false" data-pg-dropdown-flip="y">
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Searchable
+                            </button>
+                            <div data-pg-dropdown-body class="searchable scrolls" data-lenis-prevent>
+                                <div class="search-row">
+                                    <input
+                                        type="search"
+                                        data-pg-dropdown-search
+                                        placeholder="Search names…"
+                                        aria-label="Search names"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="aa"
+                                        data-pg-dropdown-search-case-toggle
+                                        aria-pressed="false"
+                                        title="Match case"
+                                    >
+                                        Aa
+                                    </button>
+                                </div>
+                                <div class="list" id="names">
+                                    <div data-pg-scrollbar-gutter>
+                                        <div class="waiting"><span data-pg-skeleton="text"></span></div>
+                                        <div class="waiting"><span data-pg-skeleton="text"></span></div>
+                                        <div class="waiting"><span data-pg-skeleton="text"></span></div>
+                                        <div class="waiting"><span data-pg-skeleton="text"></span></div>
+                                        <div class="waiting"><span data-pg-skeleton="text"></span></div>
+                                        <div class="waiting"><span data-pg-skeleton="text"></span></div>
+                                    </div>
+                                </div>
+                                <div data-pg-scrollbar="#names">
+                                    <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-flip="y"
+                            data-pg-dropdown-search-case="sensitive"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">Aa on</button>
+                            <div data-pg-dropdown-body class="searchable scrolls" data-lenis-prevent>
+                                <div class="search-row">
+                                    <input
+                                        type="search"
+                                        data-pg-dropdown-search
+                                        placeholder="Search names…"
+                                        aria-label="Search names"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="aa"
+                                        data-pg-dropdown-search-case-toggle
+                                        aria-pressed="true"
+                                        title="Match case"
+                                    >
+                                        Aa
+                                    </button>
+                                </div>
+                                <div class="list" id="names-case">
+                                    <div data-pg-scrollbar-gutter>
+                                        <a href="#" data-pg-dropdown-item>İlknur Işık</a>
+                                        <a href="#" data-pg-dropdown-item>Irmak Çelik</a>
+                                        <a href="#" data-pg-dropdown-item>Ümit Şenol</a>
+                                        <a href="#" data-pg-dropdown-item>Elif Şahin</a>
+                                        <a href="#" data-pg-dropdown-item>İsmail Yıldız</a>
+                                        <a href="#" data-pg-dropdown-item>Ignacio Ibáñez</a>
+                                        <a href="#" data-pg-dropdown-item>José Muñoz</a>
+                                        <a href="#" data-pg-dropdown-item>Ingrid Ølstad</a>
+                                        <a href="#" data-pg-dropdown-item>François Lefèvre</a>
+                                        <a href="#" data-pg-dropdown-item>Jürgen Müller</a>
+                                        <a href="#" data-pg-dropdown-item>Łukasz Żółć</a>
+                                        <a href="#" data-pg-dropdown-item>Đorđe Petrović</a>
+                                        <p class="empty" data-pg-dropdown-empty hidden>No names match.</p>
+                                    </div>
+                                </div>
+                                <div data-pg-scrollbar="#names-case">
+                                    <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-flip="y"
+                            data-pg-dropdown-search-accents="keep"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Keep accents
+                            </button>
+                            <div data-pg-dropdown-body class="searchable scrolls" data-lenis-prevent>
+                                <div class="search-row">
+                                    <input
+                                        type="search"
+                                        data-pg-dropdown-search
+                                        placeholder="Search names…"
+                                        aria-label="Search names"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="aa"
+                                        data-pg-dropdown-search-case-toggle
+                                        aria-pressed="false"
+                                        title="Match case"
+                                    >
+                                        Aa
+                                    </button>
+                                </div>
+                                <div class="list" id="names-accents">
+                                    <div data-pg-scrollbar-gutter>
+                                        <a href="#" data-pg-dropdown-item lang="tr">İlknur Işık</a>
+                                        <a href="#" data-pg-dropdown-item lang="tr">Irmak Çelik</a>
+                                        <a href="#" data-pg-dropdown-item lang="tr">Ümit Şenol</a>
+                                        <a href="#" data-pg-dropdown-item lang="tr">Elif Şahin</a>
+                                        <a href="#" data-pg-dropdown-item lang="tr">İsmail Yıldız</a>
+                                        <a href="#" data-pg-dropdown-item lang="es">Ignacio Ibáñez</a>
+                                        <a href="#" data-pg-dropdown-item lang="es">José Muñoz</a>
+                                        <a href="#" data-pg-dropdown-item lang="no">Ingrid Ølstad</a>
+                                        <a href="#" data-pg-dropdown-item lang="fr">François Lefèvre</a>
+                                        <a href="#" data-pg-dropdown-item lang="de">Jürgen Müller</a>
+                                        <a href="#" data-pg-dropdown-item lang="pl">Łukasz Żółć</a>
+                                        <a href="#" data-pg-dropdown-item lang="sr">Đorđe Petrović</a>
+                                        <p class="empty" data-pg-dropdown-empty hidden>No names match.</p>
+                                    </div>
+                                </div>
+                                <div data-pg-scrollbar="#names-accents">
+                                    <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="note">
+                        Put an <code>&lt;input data-pg-dropdown-search&gt;</code> in the body and mark the
+                        options <code>data-pg-dropdown-item</code>. By default case and accents are ignored:
+                        <code>sahin</code> finds Şahin, <code>olstad</code> finds Ølstad,
+                        <code>ilk is</code> finds İlknur Işık. <strong>Aa</strong> makes case count. The
+                        third keeps accents, and each name carries its own <code>lang</code>: Turkish names
+                        follow Turkish rules, so <code>irmak</code> does not find Irmak there (in Turkish, I
+                        lowers to ı). The first
+                        fetches its names when it is opened for the first time.
+                    </p>
+
+                    <h2>Scroll threshold</h2>
+                    <div class="row">
+                        <div
+                            data-pg-dropdown
+                            data-pg-dropdown-active="false"
+                            data-pg-dropdown-scroll-threshold="40"
+                        >
+                            <button type="button" data-pg-dropdown-head aria-expanded="false">
+                                Threshold 40
+                            </button>
+                            <div data-pg-dropdown-body>
+                                <a href="#">Scroll the page a little:</a>
+                                <a href="#">it stays open</a>
+                                <a href="#">until you pass 40px</a>
+                            </div>
+                        </div>
+                        <p>
+                            <code>data-pg-dropdown-scroll-threshold="40"</code> — without it, any scroll you
+                            start closes the dropdown.
+                        </p>
+                    </div>
+
+                    <h2>Things to try</h2>
+                    <ul class="tips">
+                        <li>Open one, then the other — only one stays open.</li>
+                        <li>
+                            Scroll the language list: the page stays put and the list stays open — with Lenis
+                            too, by <code>data-lenis-prevent</code> on the body.
+                        </li>
+                        <li>Scroll the page, press outside, or hit <kbd>Esc</kbd> — it closes.</li>
+                        <li>
+                            Open the language list in the bar: it escapes the blurred bar and stays on
+                            screen at the right edge.
+                        </li>
+                        <li>
+                            Tab to a head, open it with <kbd>Enter</kbd>, tab through the links — tabbing
+                            past the last one closes it.
+                        </li>
+                    </ul>
+                </main>
+            </div>
+
+            <div class="pg-bodyDown">
+                <footer class="foot">@plusguard/dropdown</footer>
+            </div>
+        </div>
+
+        <!-- What the server would answer with: the names. -->
+        <template id="names-later">
+            <a href="#" data-pg-dropdown-item>İlknur Işık</a>
+            <a href="#" data-pg-dropdown-item>Irmak Çelik</a>
+            <a href="#" data-pg-dropdown-item>Ümit Şenol</a>
+            <a href="#" data-pg-dropdown-item>Elif Şahin</a>
+            <a href="#" data-pg-dropdown-item>İsmail Yıldız</a>
+            <a href="#" data-pg-dropdown-item>Ignacio Ibáñez</a>
+            <a href="#" data-pg-dropdown-item>José Muñoz</a>
+            <a href="#" data-pg-dropdown-item>Ingrid Ølstad</a>
+            <a href="#" data-pg-dropdown-item>François Lefèvre</a>
+            <a href="#" data-pg-dropdown-item>Jürgen Müller</a>
+            <a href="#" data-pg-dropdown-item>Łukasz Żółć</a>
+            <a href="#" data-pg-dropdown-item>Đorđe Petrović</a>
+            <p class="empty" data-pg-dropdown-empty hidden>No names match.</p>
+        </template>
+
+        <script type="module">
+            import { initDropdown } from "https://cdn.jsdelivr.net/npm/@plusguard/dropdown@1.4.3/dist/index.js";
+            import { initAnimation } from "https://cdn.jsdelivr.net/npm/@plusguard/animation@1.1.2/dist/index.js";
+            import { initLoadingProgress, startLoading } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+
+            /* ---------- The packages ---------- */
+
+            initLoadingProgress();
+            initDropdown();
+            initAnimation();
+            initScrollbar();
+
+            /* ---------- Content that comes later ---------- */
+
+            // On a site this is a fetch. Here a timer is the server: it takes as
+            // long as the box at the top left says.
+            const server = () => new Promise((done) => setTimeout(done, window.pgDemo.ms));
+
+            // The products, in the order the server puts them.
+            const PRODUCTS = [
+                { name: "Linen shirt", price: 49 },
+                { name: "Wool coat", price: 189 },
+                { name: "Canvas belt", price: 25 },
+                { name: "Denim jacket", price: 95 },
+            ];
+            const ORDER = {
+                newest: () => 0,
+                "price-asc": (a, b) => a.price - b.price,
+                "price-desc": (a, b) => b.price - a.price,
+            };
+
+            // Asked for: the rows go grey, the line runs, and the words fade in
+            // where the grey was. Asked again before it came, only the last
+            // choice is shown.
+            const goods = document.getElementById("goods");
+            const waiting = goods.innerHTML;
+            let sort = null;
+            const show = async (choice) => {
+                sort = choice;
+                goods.innerHTML = waiting;
+                goods.setAttribute("aria-busy", "true");
+                goods.setAttribute("aria-label", "Loading the products");
+                const done = startLoading();
+                await server();
+                done();
+                if (sort !== choice) return;
+                goods.innerHTML = PRODUCTS.toSorted(ORDER[choice])
+                    .map(
+                        ({ name, price }) => `
+                    <li>
+                        <div class="good" data-pg-animation="fade"><span>${name}</span><strong>€${price}</strong></div>
+                    </li>`,
+                    )
+                    .join("");
+                goods.setAttribute("aria-busy", "false");
+                goods.setAttribute("aria-label", "Products");
+            };
+            show("newest");
+
+            // The page's own reaction to a choice — the package only closes the body.
+            document.addEventListener("click", (event) => {
+                const option = event.target.closest("[data-sort]");
+                if (!option) return;
+                const head = option
+                    .closest("[data-pg-dropdown]")
+                    .querySelector("[data-pg-dropdown-head]");
+                head.textContent = `Sort: ${option.textContent.toLowerCase()}`;
+                if (option.dataset.sort !== sort) show(option.dataset.sort);
+            });
+
+            // The names: fetched the first time the list is opened. The grey rows
+            // fill the body to its height limit, so it does not grow as they come;
+            // and they come at once, without a fade — an animation in a body plays
+            // again at every opening. aria-busy from then on, not from the start:
+            // the line at the top would wait for a list nobody has opened.
+            const people = document.getElementById("people");
+            const names = document.getElementById("names");
+            new MutationObserver(async (_, watch) => {
+                if (people.getAttribute("data-pg-dropdown-active") !== "true") return;
+                watch.disconnect();
+                names.setAttribute("aria-busy", "true");
+                names.setAttribute("aria-label", "Loading the names");
+                const done = startLoading();
+                await server();
+                done();
+                names.firstElementChild.innerHTML = document.getElementById("names-later").innerHTML;
+                names.setAttribute("aria-busy", "false");
+                names.removeAttribute("aria-label");
+                // Something typed while they were on their way: dropdown filters on
+                // input, so let it hear that once more.
+                const search = people.querySelector("[data-pg-dropdown-search]");
+                if (search.value) search.dispatchEvent(new Event("input", { bubbles: true }));
+            }).observe(people, { attributes: true, attributeFilter: ["data-pg-dropdown-active"] });
+
+            /* ---------- Plus Scroll: Lenis and our own bar ---------- */
+
+            // Recommended, and on: start Lenis, and leave the bar in the page.
+            // autoToggle stops Lenis while something locks the page. Either works
+            // without the other. dropdown needs to know of neither: a list that scrolls
+            // by itself says so to Lenis with data-lenis-prevent.
+            const wanted = { lenis: true, bar: true };
+            let lenis = null;
+            const smooth = async (on) => {
+                if (!on) {
+                    lenis?.destroy();
+                    lenis = null;
+                    return;
+                }
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                if (lenis || !wanted.lenis) return;
+                lenis = new Lenis({ autoRaf: true, autoToggle: true });
+            };
+            // The bar taken hold of: a glide still running stops there.
+            const strip = document.querySelector("[data-pg-scrollbar]");
+            strip.addEventListener("pointerdown", () => lenis?.scrollTo(lenis.scroll, { immediate: true }));
+            smooth(true);
+
+            // The example's switches. With our strip out of the page, the
+            // browser's own bar shows.
+            const choices = (name, run) => {
+                const buttons = document.querySelectorAll(`[data-${name}-choice]`);
+                buttons.forEach((button) =>
+                    button.addEventListener("click", () => {
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                        wanted[name] = button.getAttribute(`data-${name}-choice`) === "on";
+                        run(wanted[name]);
+                    }),
+                );
+            };
+            choices("lenis", smooth);
+            choices("bar", (on) => (on ? document.body.prepend(strip) : strip.remove()));
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>
